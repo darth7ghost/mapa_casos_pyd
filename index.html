@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa de Casos y Formularios — App Paz y Desarrollo</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            nucleo: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#4f46e5',
+              600: '#4338ca',
+              700: '#3730a3',
+              900: '#1e1b4b',
+            },
+            valor: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+            },
+            conflicto: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              200: '#fde68a',
+              500: '#d97706',
+              600: '#b45309',
+              700: '#92400e',
+              900: '#78350f',
+            },
+            titulacion: {
+              50: '#faf5ff',
+              100: '#f3e8ff',
+              200: '#e9d5ff',
+              500: '#9333ea',
+              600: '#7e22ce',
+              700: '#6b21a8',
+              900: '#3b0764',
+            },
+            carm: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              500: '#0d9488',
+              600: '#0f766e',
+              700: '#115e59',
+              900: '#134e4a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    /* Transiciones suaves para tarjetas y filtrado */
+    .entity-card {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.22s ease,
+                  opacity 0.25s ease,
+                  border-color 0.2s ease;
+    }
+    .entity-card:hover {
+      transform: translateY(-2px);
+    }
+    .dimmed {
+      opacity: 0.24 !important;
+      filter: grayscale(40%);
+    }
+    .selected-card {
+      ring-width: 3px;
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+    }
+    .form-pill {
+      transition: all 0.15s ease;
+    }
+    .form-pill:hover {
+      transform: translateX(2px);
+    }
+    /* Scrollbar discreto */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ENCABEZADO PRINCIPAL -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+              Guía Visual • Versión 1088
+            </span>
+            <span class="text-xs text-slate-400 font-medium hidden sm:inline">• 9 Tipos de Expediente &bull; 27 Formularios</span>
+          </div>
+          <h1 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-1">
+            Mapa de Casos y Formularios — App Paz y Desarrollo
+          </h1>
+          <p class="text-sm text-slate-600 mt-0.5 max-w-3xl">
+            Cómo se conecta la información en campo: desde el registro de una persona hasta el seguimiento de su finca, conflicto o titulación.
+          </p>
+        </div>
+
+        <!-- Selector de Vistas Principales -->
+        <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 self-start lg:self-center overflow-x-auto max-w-full">
+          <button onclick="switchMainView('diagram')" id="tab-diagram" class="view-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-900 shadow-sm transition-all whitespace-nowrap">
+            <i data-lucide="network" class="w-4 h-4 text-indigo-600"></i>
+            <span>Mapa Relacional</span>
+          </button>
+          <button onclick="switchMainView('stories')" id="tab-stories" class="view-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap">
+            <i data-lucide="footprints" class="w-4 h-4 text-emerald-600"></i>
+            <span>Historias en Campo</span>
+          </button>
+          <button onclick="switchMainView('catalog')" id="tab-catalog" class="view-tab flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap">
+            <i data-lucide="list-checks" class="w-4 h-4 text-amber-600"></i>
+            <span>Los 27 Formularios</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- LEYENDA INTUITIVA (Conceptos clave en lenguaje no técnico) -->
+      <div class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+        <div class="flex items-start gap-2.5 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200/70">
+          <div class="w-6 h-6 rounded-md bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="folder-kanban" class="w-3.5 h-3.5"></i>
+          </div>
+          <div>
+            <span class="font-bold text-slate-800">Caso (Expediente o Ficha viva):</span>
+            <span class="text-slate-600"> Carpeta guardada en el teléfono para darle seguimiento en el tiempo (Persona, Finca, Conflicto, etc.).</span>
+          </div>
+        </div>
+        <div class="flex items-start gap-2.5 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200/70">
+          <div class="w-6 h-6 rounded-md bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i>
+          </div>
+          <div>
+            <span class="font-bold text-slate-800">Formulario (Encuesta o Acción):</span>
+            <span class="text-slate-600"> Cada momento en que el técnico llena datos para <strong>crear</strong>, <strong>actualizar</strong> o <strong>cerrar</strong> una ficha.</span>
+          </div>
+        </div>
+        <div class="flex items-start gap-2.5 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200/70">
+          <div class="w-6 h-6 rounded-md bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+            <i data-lucide="git-fork" class="w-3.5 h-3.5"></i>
+          </div>
+          <div>
+            <span class="font-bold text-slate-800">Relaciones (1 a muchos):</span>
+            <span class="text-slate-600"> Flechas que muestran dependencia (ej. <em>1 Participante</em> puede tener <em>varias Fincas</em> o <em>Conflictos</em>).</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ========================================================= -->
+    <!-- VISTA 1: MAPA ENTIDAD-RELACIÓN INTERACTIVO                -->
+    <!-- ========================================================= -->
+    <section id="view-diagram" class="space-y-5">
+      <!-- Barra de Filtros por Componente -->
+      <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2" id="component-filters">
+          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider mr-1">Filtrar por área:</span>
+          <button onclick="filterComponent('all')" data-filter="all" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white shadow-sm transition-all">
+            Vista General (Todo el ecosistema)
+          </button>
+          <button onclick="filterComponent('nucleo')" data-filter="nucleo" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-nucleo-50 text-nucleo-700 border border-nucleo-200 hover:bg-nucleo-100 transition-all">
+            ● Núcleo General
+          </button>
+          <button onclick="filterComponent('valor')" data-filter="valor" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-valor-50 text-valor-700 border border-valor-200 hover:bg-valor-100 transition-all">
+            ● Cadenas de Valor
+          </button>
+          <button onclick="filterComponent('conflicto')" data-filter="conflicto" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-conflicto-50 text-conflicto-700 border border-conflicto-200 hover:bg-conflicto-100 transition-all">
+            ● Resolución de Conflictos
+          </button>
+          <button onclick="filterComponent('titulacion')" data-filter="titulacion" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-titulacion-50 text-titulacion-700 border border-titulacion-200 hover:bg-titulacion-100 transition-all">
+            ● Titulaciones
+          </button>
+          <button onclick="filterComponent('carm')" data-filter="carm" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-carm-50 text-carm-700 border border-carm-200 hover:bg-carm-100 transition-all">
+            ● CARM (Retroalimentación)
+          </button>
+        </div>
+
+        <div class="text-xs text-slate-500 flex items-center gap-1.5">
+          <i data-lucide="mouse-pointer-click" class="w-4 h-4 text-indigo-500"></i>
+          <span>Haz clic en cualquier <strong>Caso</strong> o <strong>Formulario</strong> para ver su explicación</span>
+        </div>
+      </div>
+
+      <!-- Layout: Lienzo Diagrama (Izquierda/Centro) + Panel Inspector (Derecha) -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+        <!-- LIENZO DEL DIAGRAMA RELACIONAL -->
+        <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 relative overflow-x-auto" id="diagram-wrapper">
+          <div id="diagram-canvas" class="relative min-w-[820px] space-y-10 py-2">
+            <!-- Capa SVG dinámica para flechas de relación -->
+            <svg id="er-svg-layer" class="absolute inset-0 w-full h-full pointer-events-none z-10"></svg>
+
+            <!-- FILA 1: ENTIDADES AGRUPADORAS / CONTEXTO INSTITUCIONAL -->
+            <div class="grid grid-cols-4 gap-5 relative z-20">
+              <!-- Caso: Organización -->
+              <div id="card-organizacion" data-component="valor" onclick="selectItem('case', 'organizacion')"
+                   class="entity-card cursor-pointer rounded-2xl border-2 border-valor-200 bg-valor-50/60 p-3.5 shadow-sm">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-valor-100 text-valor-800">Caso • Cadenas</span>
+                  <i data-lucide="users" class="w-4 h-4 text-valor-600"></i>
+                </div>
+                <h3 class="font-display font-bold text-slate-900 text-sm">Organización</h3>
+                <p class="text-xs text-slate-600 mt-0.5 leading-snug">Asociación, cooperativa o comité de productores.</p>
+                <div class="mt-3 pt-2.5 border-t border-valor-200/70 space-y-1.5">
+                  <button onclick="event.stopPropagation(); selectItem('form', 'mapeo_org')" class="form-pill w-full text-left text-[11px] bg-white hover:bg-valor-50 border border-valor-200 rounded-lg px-2 py-1.5 flex items-center justify-between gap-1">
+                    <span class="font-medium text-slate-800 truncate">Mapeo de organizaciones</span>
+                    <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Crea</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Caso: Agrupación de Titulación -->
+              <div id="card-agrupacion" data-component="titulacion" onclick="selectItem('case', 'agrupacion')"
+                   class="entity-card cursor-pointer rounded-2xl border-2 border-titulacion-200 bg-titulacion-50/60 p-3.5 shadow-sm">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-titulacion-100 text-titulacion-800">Caso • Titulación</span>
+                  <i data-lucide="users-round" class="w-4 h-4 text-titulacion-600"></i>
+                </div>
+                <h3 class="font-display font-bold text-slate-900 text-sm">Agrupación de Titulación</h3>
+                <p class="text-xs text-slate-600 mt-0.5 leading-snug">Grupo comunitario que tramita tierras colectivas.</p>
+                <div class="mt-3 pt-2.5 border-t border-titulacion-200/70 space-y-1.5">
+                  <button onclick="event.stopPropagation(); selectItem('form', 'reg_agrupacion')" class="form-pill w-full text-left text-[11px] bg-white hover:bg-titulacion-50 border border-titulacion-200 rounded-lg px-2 py-1.5 flex items-center justify-between gap-1">
+                    <span class="font-medium text-slate-800 truncate">Registro de agrupaciones</span>
+                    <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Crea</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Caso: CMAC -->
+              <div id="card-cmac" data-component="conflicto" onclick="selectItem('case', 'cmac')"
+                   class="entity-card cursor-pointer rounded-2xl border-2 border-conflicto-200 bg-conflicto-50/60 p-3.5 shadow-sm">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-conflicto-100 text-conflicto-800">Caso • Conflictos</span>
+                  <i data-lucide="landmark" class="w-4 h-4 text-conflicto-600"></i>
+                </div>
+                <h3 class="font-display font-bold text-slate-900 text-sm">CMAC Municipal</h3>
+                <p class="text-xs text-slate-600 mt-0.5 leading-snug">Comisión Municipal de Atención a Conflictos.</p>
+                <div class="mt-3 pt-2.5 border-t border-conflicto-200/70 space-y-1.5">
+                  <button onclick="event.stopPropagation(); selectItem('form', 'k09')" class="form-pill w-full text-left text-[11px] bg-white hover:bg-conflicto-50 border border-conflicto-200 rounded-lg px-2 py-1.5 flex items-center justify-between gap-1">
+                    <span class="font-medium text-slate-800 truncate">K09 - Registro CMAC</span>
+                    <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Crea</span>
+                  </button>
+                  <button onclick="event.stopPropagation(); selectItem('form', 'k10')" class="form-pill w-full text-left text-[11px] bg-white hover:bg-conflicto-50 border border-conflicto-200 rounded-lg px-2 py-1.5 flex items-center justify-between gap-1">
+                    <span class="font-medium text-slate-800 truncate">K10 - Seguimiento a CMAC</span>
+                    <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800">Sigue</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Caso: Oficina Municipal -->
+              <div id="card-oficina" data-component="conflicto" onclick="selectItem('case', 'oficina')"
+                   class="entity-card cursor-pointer rounded-2xl border-2 border-conflicto-200 bg-conflicto-50/60 p-3.5 shadow-sm">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-conflicto-100 text-conflicto-800">Caso • Conflictos</span>
+                  <i data-lucide="building-2" class="w-4 h-4 text-conflicto-600"></i>
+                </div>
+                <h3 class="font-display font-bold text-slate-900 text-sm">Oficina Institucional</h3>
+                <p class="text-xs text-slate-600 mt-0.5 leading-snug">Oficina fortalecida con equipo y sistema SUI.</p>
+                <div class="mt-3 pt-2.5 border-t border-conflicto-200/70 space-y-1.5">
+                  <button onclick="event.stopPropagation(); selectItem('form', 'k11')" class="form-pill w-full text-left text-[11px] bg-white hover:bg-conflicto-50 border border-conflicto-200 rounded-lg px-2 py-1.5 flex items-center justify-between gap-1">
+                    <span class="font-medium text-slate-800 truncate">K11 - Registro de oficina</span>
+                    <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Crea</span>
+                  </button>
+                  <button onclick="event.stopPropagation(); selectItem('form', 'k12')" class="form-pill w-full text-left text-[11px] bg-white hover:bg-conflicto-50 border border-conflicto-200 rounded-lg px-2 py-1.5 flex items-center justify-between gap-1">
+                    <span class="font-medium text-slate-800 truncate">K12 - Seguimiento a oficinas</span>
+                    <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800">Sigue</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- FILA 2: NÚCLEO CENTRAL (PARTICIPANTE) + TRANSVERSAL CARM -->
+            <div class="grid grid-cols-12 gap-5 items-center relative z-20 pt-2">
+              <div class="col-span-2 hidden lg:block"></div>
+
+              <!-- CASO MAESTRO: PARTICIPANTE -->
+              <div id="card-participante" data-component="nucleo" onclick="selectItem('case', 'participante')"
+                   class="col-span-12 lg:col-span-7 entity-card cursor-pointer rounded-2xl border-2 border-nucleo-500 bg-gradient-to-br from-nucleo-50 via-white to-indigo-50/70 p-4 shadow-md">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <div class="flex items-center gap-2">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-nucleo-600 text-white">
+                      ★ Ficha Maestra (Caso Padre)
+                    </span>
+                    <span class="text-[11px] font-semibold text-nucleo-700">Código único PYD</span>
+                  </div>
+                  <i data-lucide="user-check" class="w-5 h-5 text-nucleo-600"></i>
+                </div>
+                <h3 class="font-display font-extrabold text-slate-900 text-base">Participante (Persona)</h3>
+                <p class="text-xs text-slate-600 mt-0.5">
+                  Corazón del sistema: toda persona atendida nace aquí. De esta ficha se desprenden sus fincas, conflictos o trámites de tierras.
+                </p>
+
+                <div class="mt-3 pt-3 border-t border-nucleo-200/80 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button onclick="event.stopPropagation(); selectItem('form', 'registro_part')" class="form-pill text-left text-[11px] bg-white hover:bg-nucleo-50 border border-nucleo-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-1 shadow-2xs">
+                    <span class="font-semibold text-slate-800">Formulario de Registro</span>
+                    <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Crea</span>
+                  </button>
+                  <button onclick="event.stopPropagation(); selectItem('form', 'desactivar_part')" class="form-pill text-left text-[11px] bg-white hover:bg-nucleo-50 border border-nucleo-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-1 shadow-2xs">
+                    <span class="font-semibold text-slate-800">Desactivar participantes</span>
+                    <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800">Inactiva</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- MÓDULO TRANSVERSAL: CARM (INDEPENDIENTE) -->
+              <div id="card-carm" data-component="carm" onclick="selectItem('case', 'carm_module')"
+                   class="col-span-12 lg:col-span-3 entity-card cursor-pointer rounded-2xl border-2 border-dashed border-carm-500 bg-carm-50/70 p-3.5 shadow-sm">
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-carm-100 text-carm-800">Transversal • Abierto</span>
+                  <i data-lucide="message-square-heart" class="w-4 h-4 text-carm-600"></i>
+                </div>
+                <h3 class="font-display font-bold text-slate-900 text-sm">CARM (Quejas y Sugerencias)</h3>
+                <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">
+                  <strong>Independiente:</strong> No crea ni exige ficha previa para proteger la confidencialidad.
+                </p>
+                <div class="mt-2.5 pt-2 border-t border-carm-200 space-y-1.5">
+                  <button onclick="event.stopPropagation(); selectItem('form', 'carm_basica')" class="form-pill w-full text-left text-[11px] bg-white hover:bg-carm-50 border border-carm-200 rounded-lg px-2 py-1 flex items-center justify-between gap-1">
+                    <span class="font-medium text-slate-800 truncate">Retroalimentación básica</span>
+                    <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-teal-100 text-teal-800">Puntual</span>
+                  </button>
+                  <button onclick="event.stopPropagation(); selectItem('form', 'carm_completa')" class="form-pill w-full text-left text-[11px] bg-white hover:bg-carm-50 border border-carm-200 rounded-lg px-2 py-1 flex items-center justify-between gap-1">
+                    <span class="font-medium text-slate-800 truncate">Retroalimentación completa</span>
+                    <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-teal-100 text-teal-800">Puntual</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- FILA 3: CASOS HIJOS DIRECTOS DEL PARTICIPANTE (3 COMPONENTES) -->
+            <div class="grid grid-cols-3 gap-5 relative z-20 pt-3">
+
+              <!-- COLUMNA IZQUIERDA: CADENAS DE VALOR (FINCA -> LOTE) -->
+              <div class="space-y-6">
+                <!-- Caso: Finca -->
+                <div id="card-finca" data-component="valor" onclick="selectItem('case', 'finca')"
+                     class="entity-card cursor-pointer rounded-2xl border-2 border-valor-400 bg-white p-3.5 shadow-sm">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-valor-100 text-valor-800">Caso Hijo • Cadenas</span>
+                    <i data-lucide="trees" class="w-4 h-4 text-valor-600"></i>
+                  </div>
+                  <h3 class="font-display font-bold text-slate-900 text-sm">Finca / Predio</h3>
+                  <p class="text-xs text-slate-600 mt-0.5 leading-snug">Propiedad agrícola vinculada a un participante.</p>
+                  <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-1.5">
+                    <button onclick="event.stopPropagation(); selectItem('form', 'p01')" class="form-pill w-full text-left text-[11px] bg-valor-50/70 hover:bg-valor-100/70 border border-valor-200 rounded-lg px-2 py-1.5 flex items-center justify-between gap-1">
+                      <span class="font-medium text-slate-800 truncate">P01 - Perfil de productor</span>
+                      <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Actualiza</span>
+                    </button>
+                    <button onclick="event.stopPropagation(); selectItem('form', 'p02')" class="form-pill w-full text-left text-[11px] bg-valor-50/70 hover:bg-valor-100/70 border border-valor-200 rounded-lg px-2 py-1.5 flex items-center justify-between gap-1">
+                      <span class="font-medium text-slate-800 truncate">P02 - Registro finca y lotes</span>
+                      <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Crea</span>
+                    </button>
+                    <button onclick="event.stopPropagation(); selectItem('form', 'p03g')" class="form-pill w-full text-left text-[11px] bg-slate-50 hover:bg-valor-50 border border-slate-200 rounded-lg px-2 py-1.5 flex items-center justify-between gap-1">
+                      <span class="font-medium text-slate-700 truncate">P03G - Capacitación grupal</span>
+                      <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">Grupal</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Caso: Lote (Nieto) -->
+                <div id="card-lote" data-component="valor" onclick="selectItem('case', 'lote')"
+                     class="entity-card cursor-pointer rounded-2xl border-2 border-valor-300 bg-valor-50/40 p-3.5 shadow-sm">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-valor-100 text-valor-800">Caso Nieto • Cultivo</span>
+                    <i data-lucide="sprout" class="w-4 h-4 text-valor-600"></i>
+                  </div>
+                  <h3 class="font-display font-bold text-slate-900 text-sm">Lote / Parcela de Cultivo</h3>
+                  <p class="text-xs text-slate-600 mt-0.5 leading-snug">Área específica de café, cacao, cardamomo, maíz o frijol.</p>
+                  <div class="mt-3 pt-2.5 border-t border-valor-200/70 space-y-1.5">
+                    <button onclick="event.stopPropagation(); selectItem('form', 'p03i')" class="form-pill w-full text-left text-[11px] bg-white hover:bg-valor-50 border border-valor-200 rounded-lg px-2 py-1.5 flex items-center justify-between gap-1">
+                      <span class="font-medium text-slate-800 truncate">P03I - Visita técnica en lote</span>
+                      <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800">Sigue</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- COLUMNA CENTRAL: RESOLUCIÓN DE CONFLICTOS -->
+              <div class="space-y-4">
+                <div id="card-conflicto" data-component="conflicto" onclick="selectItem('case', 'conflicto')"
+                     class="entity-card cursor-pointer rounded-2xl border-2 border-conflicto-400 bg-white p-3.5 shadow-sm">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-conflicto-100 text-conflicto-800">Caso Hijo • Conflictos</span>
+                    <i data-lucide="scale" class="w-4 h-4 text-conflicto-600"></i>
+                  </div>
+                  <h3 class="font-display font-bold text-slate-900 text-sm">Expediente de Conflicto</h3>
+                  <p class="text-xs text-slate-600 mt-0.5 leading-snug">Caso agrario abierto por solicitud (vinculado a Participante y/o CMAC).</p>
+
+                  <!-- Ciclo de vida de los 8 formularios del expediente -->
+                  <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-1">
+                    <button onclick="event.stopPropagation(); selectItem('form', 'k01')" class="form-pill w-full text-left text-[11px] bg-conflicto-50/70 hover:bg-conflicto-100/70 border border-conflicto-200 rounded-lg px-2 py-1 flex items-center justify-between gap-1">
+                      <span class="font-medium text-slate-800 truncate">K01 - Solicitud intervención</span>
+                      <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Crea</span>
+                    </button>
+                    <button onclick="event.stopPropagation(); selectItem('form', 'k02')" class="form-pill w-full text-left text-[11px] bg-white hover:bg-conflicto-50 border border-slate-200 rounded-lg px-2 py-1 flex items-center justify-between gap-1">
+                      <span class="font-medium text-slate-800 truncate">K02 - Análisis del conflicto</span>
+                      <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Actualiza</span>
+                    </button>
+                    <button onclick="event.stopPropagation(); selectItem('form', 'k03')" class="form-pill w-full text-left text-[11px] bg-white hover:bg-conflicto-50 border border-slate-200 rounded-lg px-2 py-1 flex items-center justify-between gap-1">
+                      <span class="font-medium text-slate-800 truncate">K03 - Diseño plan de atención</span>
+                      <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800">Sigue</span>
+                    </button>
+                    <button onclick="event.stopPropagation(); selectItem('form', 'k04')" class="form-pill w-full text-left text-[11px] bg-white hover:bg-conflicto-50 border border-slate-200 rounded-lg px-2 py-1 flex items-center justify-between gap-1">
+                      <span class="font-medium text-slate-800 truncate">K04 - Estudio técnico</span>
+                      <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800">Sigue</span>
+                    </button>
+                    <button onclick="event.stopPropagation(); selectItem('form', 'k05')" class="form-pill w-full text-left text-[11px] bg-white hover:bg-conflicto-50 border border-slate-200 rounded-lg px-2 py-1 flex items-center justify-between gap-1">
+                      <span class="font-medium text-slate-800 truncate">K05 - Mesas de diálogo</span>
+                      <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800">Sigue</span>
+                    </button>
+                    <button onclick="event.stopPropagation(); selectItem('form', 'k06')" class="form-pill w-full text-left text-[11px] bg-white hover:bg-conflicto-50 border border-slate-200 rounded-lg px-2 py-1 flex items-center justify-between gap-1">
+                      <span class="font-medium text-slate-800 truncate">K06 - Acuerdos</span>
+                      <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800">Sigue</span>
+                    </button>
+                    <button onclick="event.stopPropagation(); selectItem('form', 'k07')" class="form-pill w-full text-left text-[11px] bg-white hover:bg-conflicto-50 border border-slate-200 rounded-lg px-2 py-1 flex items-center justify-between gap-1">
+                      <span class="font-medium text-slate-800 truncate">K07 - Seguimiento trimestral</span>
+                      <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800">Sigue</span>
+                    </button>
+                    <button onclick="event.stopPropagation(); selectItem('form', 'k08')" class="form-pill w-full text-left text-[11px] bg-rose-50/70 hover:bg-rose-100/70 border border-rose-200 rounded-lg px-2 py-1 flex items-center justify-between gap-1">
+                      <span class="font-medium text-slate-800 truncate">K08 - Cierre del expediente</span>
+                      <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800">Cierra</span>
+                    </button>
+                  </div>
+
+                  <!-- Formularios transversales de Conflictos -->
+                  <div class="mt-2.5 pt-2 border-t border-dashed border-conflicto-200 space-y-1">
+                    <span class="block text-[10px] font-semibold text-conflicto-700 uppercase">Registros de apoyo (sin crear caso):</span>
+                    <button onclick="event.stopPropagation(); selectItem('form', 'censo_adri')" class="form-pill w-full text-left text-[11px] bg-conflicto-50/40 hover:bg-conflicto-50 border border-conflicto-200/80 rounded-lg px-2 py-1 flex items-center justify-between gap-1">
+                      <span class="font-medium text-slate-700 truncate">Censo ADRI - CONAP</span>
+                      <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">Puntual</span>
+                    </button>
+                    <button onclick="event.stopPropagation(); selectItem('form', 'k13')" class="form-pill w-full text-left text-[11px] bg-conflicto-50/40 hover:bg-conflicto-50 border border-conflicto-200/80 rounded-lg px-2 py-1 flex items-center justify-between gap-1">
+                      <span class="font-medium text-slate-700 truncate">K13 - Comunicación y difusión</span>
+                      <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">Puntual</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- COLUMNA DERECHA: TITULACIONES DE TIERRAS -->
+              <div class="space-y-4">
+                <div id="card-titulacion" data-component="titulacion" onclick="selectItem('case', 'titulacion')"
+                     class="entity-card cursor-pointer rounded-2xl border-2 border-titulacion-400 bg-white p-3.5 shadow-sm">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-titulacion-100 text-titulacion-800">Caso Hijo • Tierras</span>
+                    <i data-lucide="file-badge-2" class="w-4 h-4 text-titulacion-600"></i>
+                  </div>
+                  <h3 class="font-display font-bold text-slate-900 text-sm">Expediente de Titulación</h3>
+                  <p class="text-xs text-slate-600 mt-0.5 leading-snug">Trámite legal de regularización o desmembración de un predio (individual, pareja o colectivo).</p>
+
+                  <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-1.5">
+                    <button onclick="event.stopPropagation(); selectItem('form', 't01')" class="form-pill w-full text-left text-[11px] bg-titulacion-50/70 hover:bg-titulacion-100/70 border border-titulacion-200 rounded-lg px-2 py-1.5 flex items-center justify-between gap-1">
+                      <span class="font-medium text-slate-800 truncate">T01 - Registro solicitante</span>
+                      <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Crea</span>
+                    </button>
+                    <button onclick="event.stopPropagation(); selectItem('form', 't02')" class="form-pill w-full text-left text-[11px] bg-white hover:bg-titulacion-50 border border-slate-200 rounded-lg px-2 py-1.5 flex items-center justify-between gap-1">
+                      <span class="font-medium text-slate-800 truncate">T02 - Escrituración (3 etapas)</span>
+                      <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Actualiza</span>
+                    </button>
+                    <button onclick="event.stopPropagation(); selectItem('form', 't03')" class="form-pill w-full text-left text-[11px] bg-rose-50/70 hover:bg-rose-100/70 border border-rose-200 rounded-lg px-2 py-1.5 flex items-center justify-between gap-1">
+                      <span class="font-medium text-slate-800 truncate">T03 - Cierre del expediente</span>
+                      <span class="shrink-0 text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800">Cierra</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL LATERAL INSPECTOR (EXPLICACIÓN EJECUTIVA) -->
+        <aside class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sticky top-36" id="inspector-panel">
+          <!-- Contenido dinámico renderizado por JS -->
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VISTA 2: HISTORIAS DE USO EN CAMPO (PASO A PASO)          -->
+    <!-- ========================================================= -->
+    <section id="view-stories" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="max-w-3xl">
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">¿Cómo funciona en la vida real?</span>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900 mt-1">
+            Historias de uso en campo paso a paso
+          </h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Selecciona una ruta operativa para ver en qué orden se llenan los formularios y cómo se van creando y conectando los expedientes en el teléfono del técnico.
+          </p>
+        </div>
+
+        <!-- Selector de Historia -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-5">
+          <button onclick="renderStory('productor')" id="story-btn-productor" class="story-selector text-left p-4 rounded-xl border-2 border-valor-500 bg-valor-50/60 transition-all">
+            <div class="flex items-center gap-2 text-valor-700 font-bold text-xs uppercase">
+              <i data-lucide="sprout" class="w-4 h-4"></i>
+              <span>Ruta 1 • Cadenas de Valor</span>
+            </div>
+            <h3 class="font-display font-bold text-slate-900 text-base mt-1">El camino del productor de café y cacao</h3>
+            <p class="text-xs text-slate-600 mt-1">Desde inscribir su cooperativa hasta visitar cada lote de cultivo en su finca.</p>
+          </button>
+
+          <button onclick="renderStory('conflicto')" id="story-btn-conflicto" class="story-selector text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-conflicto-300 transition-all">
+            <div class="flex items-center gap-2 text-conflicto-700 font-bold text-xs uppercase">
+              <i data-lucide="scale" class="w-4 h-4"></i>
+              <span>Ruta 2 • Conflictos Agrarios</span>
+            </div>
+            <h3 class="font-display font-bold text-slate-900 text-base mt-1">Atención de un conflicto de tierras</h3>
+            <p class="text-xs text-slate-600 mt-1">Desde la solicitud comunitaria y las mesas de diálogo hasta el cierre con acuerdos.</p>
+          </button>
+
+          <button onclick="renderStory('titulacion')" id="story-btn-titulacion" class="story-selector text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-titulacion-300 transition-all">
+            <div class="flex items-center gap-2 text-titulacion-700 font-bold text-xs uppercase">
+              <i data-lucide="file-badge-2" class="w-4 h-4"></i>
+              <span>Ruta 3 • Titulación de Tierras</span>
+            </div>
+            <h3 class="font-display font-bold text-slate-900 text-base mt-1">Legalización del terreno de una familia</h3>
+            <p class="text-xs text-slate-600 mt-1">Cómo pasa un predio por las 3 etapas legales hasta la entrega de su escritura.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Contenedor de pasos de la historia seleccionada -->
+      <div id="story-timeline-container" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VISTA 3: INVENTARIO COMPLETO DE LOS 27 FORMULARIOS        -->
+    <!-- ========================================================= -->
+    <section id="view-catalog" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display text-xl font-bold text-slate-900">Catálogo Completo de los 27 Formularios</h2>
+            <p class="text-sm text-slate-600">Busca por nombre, código (P01, K05, T02...) o filtra por componente y tipo de acción.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="catalog-search" oninput="renderCatalog()" placeholder="Buscar formulario..."
+                     class="pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 w-60" />
+            </div>
+            <select id="catalog-module-filter" onchange="renderCatalog()" class="text-sm border border-slate-200 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">Todos los componentes</option>
+              <option value="nucleo">Núcleo General</option>
+              <option value="valor">Cadenas de Valor</option>
+              <option value="conflicto">Resolución de Conflictos</option>
+              <option value="titulacion">Titulaciones</option>
+              <option value="carm">CARM (Retroalimentación)</option>
+            </select>
+            <select id="catalog-action-filter" onchange="renderCatalog()" class="text-sm border border-slate-200 rounded-xl px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="all">Todas las acciones</option>
+              <option value="Crea">Crea expediente nuevo</option>
+              <option value="Actualiza">Actualiza expediente</option>
+              <option value="Seguimiento">Da seguimiento periódico</option>
+              <option value="Cierra">Cierra / Inactiva expediente</option>
+              <option value="Puntual">Registro puntual (sin crear caso)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-5 overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500 bg-slate-50/80">
+                <th class="py-3 px-4 rounded-tl-xl">Formulario</th>
+                <th class="py-3 px-4">Componente</th>
+                <th class="py-3 px-4">¿Qué hace en el sistema?</th>
+                <th class="py-3 px-4">Expediente (Caso) vinculado</th>
+                <th class="py-3 px-4 rounded-tr-xl">Explicación práctica en campo</th>
+              </tr>
+            </thead>
+            <tbody id="catalog-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // BASE DE CONOCIMIENTO EN LENGUAJE NO TÉCNICO (9 CASOS + 27 FORMULARIOS)
+    // =========================================================================
+    const COMPONENT_META = {
+      nucleo: { label: 'Núcleo General', badgeBg: 'bg-nucleo-100', badgeText: 'text-nucleo-800', border: 'border-nucleo-300', dot: 'bg-nucleo-600' },
+      valor: { label: 'Cadenas de Valor', badgeBg: 'bg-valor-100', badgeText: 'text-valor-800', border: 'border-valor-300', dot: 'bg-valor-600' },
+      conflicto: { label: 'Resolución de Conflictos', badgeBg: 'bg-conflicto-100', badgeText: 'text-conflicto-800', border: 'border-conflicto-300', dot: 'bg-conflicto-600' },
+      titulacion: { label: 'Titulaciones de Tierras', badgeBg: 'bg-titulacion-100', badgeText: 'text-titulacion-800', border: 'border-titulacion-300', dot: 'bg-titulacion-600' },
+      carm: { label: 'CARM (Retroalimentación)', badgeBg: 'bg-carm-100', badgeText: 'text-carm-800', border: 'border-carm-300', dot: 'bg-carm-600' }
+    };
+
+    const CASES_DATA = {
+      participante: {
+        id: 'participante',
+        title: 'Participante (Persona)',
+        subtitle: 'Ficha Maestra Central • Código Único PYD',
+        component: 'nucleo',
+        cardId: 'card-participante',
+        whatIsIt: 'Es la carpeta principal de cada persona atendida por el proyecto. Funciona como su "documento de identidad" dentro de la aplicación móvil.',
+        actionSummary: 'Se crea una sola vez y sirve como punto de partida para abrirle expedientes de fincas, conflictos agrarios o titulación de tierras.',
+        connections: [
+          { direction: 'Pertenece a', target: 'Organización (opcional) y/o Agrupación de Titulación (opcional).' },
+          { direction: '1 a muchos (Padre)', target: 'Puede tener una o varias Fincas, Expedientes de Conflicto o Expedientes de Titulación.' }
+        ],
+        example: 'Cuando Don Juan participa por primera vez en el proyecto, el técnico llena el Formulario de Registro. Desde ese momento Don Juan tiene su código PYD y ya se le pueden asociar sus terrenos o trámites.'
+      },
+      organizacion: {
+        id: 'organizacion',
+        title: 'Organización de Productores',
+        subtitle: 'Asociación, cooperativa o comité local',
+        component: 'valor',
+        cardId: 'card-organizacion',
+        whatIsIt: 'Es la ficha institucional de una asociación, cooperativa o grupo organizado de productores con el que trabaja Cadenas de Valor.',
+        actionSummary: 'Se registra primero para que, al inscribir a los agricultores, puedan vincularse a su organización.',
+        connections: [
+          { direction: '1 a muchos', target: 'Una Organización agrupa a muchos Participantes (socios).' },
+          { direction: 'Se consulta en', target: 'Capacitaciones grupales (P03G) para registrar asistencias colectivas.' }
+        ],
+        example: 'Antes de registrar a los 40 socios de la Cooperativa Sierra Verde, el técnico mapea la cooperativa en el sistema para que todos los socios queden agrupados bajo ella.'
+      },
+      finca: {
+        id: 'finca',
+        title: 'Finca / Predio Agrícola',
+        subtitle: 'Terreno o propiedad de un participante',
+        component: 'valor',
+        cardId: 'card-finca',
+        whatIsIt: 'Representa cada propiedad o terreno agrícola que maneja un participante dentro del componente de Cadenas de Valor.',
+        actionSummary: 'Nace dentro de la ficha de un Participante y a su vez contiene los lotes específicos de cada cultivo.',
+        connections: [
+          { direction: 'Hijo de', target: 'Un Participante (1 participante puede tener varias fincas).' },
+          { direction: 'Padre de (1 a muchos)', target: 'Contiene 1 o varios Lotes de cultivo (café, cacao, cardamomo, etc.).' }
+        ],
+        example: 'Doña María tiene dos terrenos separados: "Finca El Mirador" y "Parcela Río Hondo". En la app se crean 2 fichas de Finca vinculadas a Doña María.'
+      },
+      lote: {
+        id: 'lote',
+        title: 'Lote / Parcela de Cultivo',
+        subtitle: 'Área específica por tipo de cultivo dentro de una finca',
+        component: 'valor',
+        cardId: 'card-lote',
+        whatIsIt: 'Es la unidad mínima de seguimiento productivo: cada área dedicada a café, cacao, cardamomo, maíz o frijol dentro de una finca.',
+        actionSummary: 'Se crea automáticamente al registrar la finca (P02) y recibe visitas técnicas periódicas (P03I) para medir prácticas y cosechas.',
+        connections: [
+          { direction: 'Hijo de', target: 'Una Finca (1 finca puede contener varios lotes de distintos cultivos).' }
+        ],
+        example: 'Dentro de "Finca El Mirador", Don Juan tiene 1 manzana de café y media manzana de cardamomo. El sistema crea 2 Lotes separados para evaluar cada cultivo por aparte.'
+      },
+      conflicto: {
+        id: 'conflicto',
+        title: 'Expediente de Conflicto Agrario',
+        subtitle: 'Caso abierto a partir de una solicitud de intervención',
+        component: 'conflicto',
+        cardId: 'card-conflicto',
+        whatIsIt: 'Es la carpeta viva donde se documenta todo el ciclo de resolución de un conflicto de tierras o recursos naturales, desde la solicitud inicial hasta su cierre.',
+        actionSummary: 'Se abre desde un Participante (solicitante o parte evidenciada) y avanza por 8 etapas secuenciales de análisis, diálogo y acuerdos.',
+        connections: [
+          { direction: 'Hijo de', target: 'Un Participante (1 persona puede estar vinculada a uno o varios conflictos).' },
+          { direction: 'Vinculado a', target: 'Una CMAC Municipal (cuando la comisión remite o acompaña el caso).' }
+        ],
+        example: 'Un líder comunitario solicita apoyo por un problema de linderos. Se abre el Expediente de Conflicto (K01) y durante meses se van agregando allí mismo su análisis (K02), mesas de diálogo (K05) y acuerdos firmados (K06).'
+      },
+      cmac: {
+        id: 'cmac',
+        title: 'CMAC (Comisión Municipal)',
+        subtitle: 'Instancia municipal de atención a conflictos',
+        component: 'conflicto',
+        cardId: 'card-cmac',
+        whatIsIt: 'Es la ficha de seguimiento de cada Comisión Municipal de Atención a Conflictos apoyada por el proyecto.',
+        actionSummary: 'Permite registrar su conformación y dar seguimiento mensual a sus sesiones y casos remitidos.',
+        connections: [
+          { direction: 'Se vincula con', target: 'Expedientes de Conflicto remitidos o atendidos en conjunto con el municipio.' }
+        ],
+        example: 'Se registra la CMAC de Cobán (K09) y cada mes el técnico reporta en K10 cuántas reuniones realizó la comisión y qué conflictos derivó.'
+      },
+      oficina: {
+        id: 'oficina',
+        title: 'Oficina Municipal / Institucional',
+        subtitle: 'Unidad fortalecida con equipamiento y sistema SUI',
+        component: 'conflicto',
+        cardId: 'card-oficina',
+        whatIsIt: 'Representa cada oficina municipal o institucional que recibe fortalecimiento técnico, mobiliario o acceso al Sistema Único de Información (SUI).',
+        actionSummary: 'Se registra una vez y se monitorea mensualmente su funcionamiento y uso de herramientas.',
+        connections: [
+          { direction: 'Entidad institucional', target: 'Monitoreo paralelo al fortalecimiento territorial de Conflictos.' }
+        ],
+        example: 'Se da de alta la Oficina Municipal de Tierras (K11) y luego se verifica cada mes (K12) si el equipo entregado está operativo.'
+      },
+      agrupacion: {
+        id: 'agrupacion',
+        title: 'Agrupación de Titulación',
+        subtitle: 'Grupo comunitario o colectivo que tramita tierras',
+        component: 'titulacion',
+        cardId: 'card-agrupacion',
+        whatIsIt: 'Es la ficha que agrupa a varias familias o vecinos que gestionan de manera colectiva la regularización de sus tierras.',
+        actionSummary: 'Se crea primero para que los participantes del trámite colectivo queden asociados a este grupo.',
+        connections: [
+          { direction: '1 a muchos', target: 'Una Agrupación reúne a muchos Participantes que tramitan en conjunto.' }
+        ],
+        example: '35 familias de una comunidad tramitan sus escrituras juntas; se crea la Agrupación "Comunidad Nueva Esperanza" y se vincula a las 35 familias.'
+      },
+      titulacion: {
+        id: 'titulacion',
+        title: 'Expediente de Titulación (Predio)',
+        subtitle: 'Trámite legal de regularización o desmembración',
+        component: 'titulacion',
+        cardId: 'card-titulacion',
+        whatIsIt: 'Es el expediente legal de cada terreno en proceso de escrituración o registro, ya sea individual, en pareja (copropiedad) o colectivo.',
+        actionSummary: 'Se crea desde un Participante (T01), avanza por 3 etapas legales (T02) y culmina con la entrega de escritura o archivo (T03).',
+        connections: [
+          { direction: 'Hijo de', target: 'Un Participante (1 participante puede titular 1 o varios predios distintos).' },
+          { direction: 'Vinculado a', target: 'Cotitular (en trámites de pareja) o Agrupación (en trámites colectivos).' }
+        ],
+        example: 'Doña Rosa inicia el trámite de su solar urbano (T01). Meses después el técnico actualiza el expediente cuando sale la escritura pública (T02) y finalmente lo cierra al entregarle su título inscrito (T03).'
+      },
+      carm_module: {
+        id: 'carm_module',
+        title: 'Módulo CARM (Retroalimentación)',
+        subtitle: 'Canal confidencial de quejas, consultas y sugerencias',
+        component: 'carm',
+        cardId: 'card-carm',
+        whatIsIt: 'No es un expediente atado a una persona, sino un buzón abierto y seguro para que cualquier persona comunitaria exprese inquietudes o sugerencias.',
+        actionSummary: 'Los formularios se envían de forma independiente sin requerir que la persona esté registrada previamente en el sistema.',
+        connections: [
+          { direction: 'Independiente', target: 'No crea ni modifica casos previos para garantizar anonimato y acceso libre.' }
+        ],
+        example: 'Durante una asamblea, un vecino comparte una sugerencia sobre los horarios de entrega de insumos; el técnico la registra al instante en Retroalimentación Básica.'
+      }
+    };
+
+    const FORMS_DATA = [
+      // NÚCLEO
+      { id: 'registro_part', code: 'Registro', name: 'Formulario de Registro', component: 'nucleo', action: 'Crea', targetCase: 'Participante', caseId: 'participante',
+        summary: 'Crea la ficha maestra de una persona en el proyecto y le asigna su código único PYD.',
+        detail: 'Permite además vincular desde el inicio si la persona pertenece a una Organización de productores y/o a una Agrupación de titulación.' },
+      { id: 'desactivar_part', code: 'Baja', name: 'Desactivar participantes', component: 'nucleo', action: 'Cierra', targetCase: 'Participante', caseId: 'participante',
+        summary: 'Marca a un participante como inactivo o retirado sin borrar su historial en el proyecto.',
+        detail: 'Evita que la persona siga apareciendo en las listas activas de campo cuando ya no participa, conservando intactos sus registros históricos.' },
+
+      // CADENAS DE VALOR
+      { id: 'mapeo_org', code: 'Mapeo', name: 'Mapeo de organizaciones (pre-registro)', component: 'valor', action: 'Crea', targetCase: 'Organización', caseId: 'organizacion',
+        summary: 'Crea la ficha de una asociación, cooperativa o comité de productores.',
+        detail: 'Es el paso previo para poder asociar a los agricultores con su respectiva organización durante el registro.' },
+      { id: 'p01', code: 'P01', name: 'P01 - Perfil de productor', component: 'valor', action: 'Actualiza', targetCase: 'Participante / Finca', caseId: 'finca',
+        summary: 'Inscribe formalmente al participante en Cadenas de Valor y define sus cultivos principales.',
+        detail: 'Actualiza los datos socio-productivos del participante antes o durante el levantamiento de sus fincas.' },
+      { id: 'p02', code: 'P02', name: 'P02 - Registro de finca y lotes por cultivo', component: 'valor', action: 'Crea', targetCase: 'Finca y Lotes', caseId: 'finca',
+        summary: 'Crea la Finca (hija del Participante) y simultáneamente crea uno o varios Lotes (hijos de esa Finca).',
+        detail: 'Un solo llenado permite dar de alta la propiedad y desglosar cada parcela de café, cacao, cardamomo, maíz o frijol.' },
+      { id: 'p03i', code: 'P03I', name: 'P03I - Visita técnica en lote', component: 'valor', action: 'Seguimiento', targetCase: 'Lote / Parcela', caseId: 'lote',
+        summary: 'Registra la asistencia técnica individual y evaluación de prácticas en un lote específico.',
+        detail: 'Se llena periódicamente entrando al lote de cultivo del productor para verificar avances agrícolas.' },
+      { id: 'p03g', code: 'P03G', name: 'P03G - Asistencia técnica y capacitación grupal', component: 'valor', action: 'Puntual', targetCase: 'Participantes y Org.', caseId: 'finca',
+        summary: 'Documenta talleres o escuelas de campo vinculando a múltiples participantes y organizaciones.',
+        detail: 'No crea expedientes nuevos; consulta las listas existentes para pasar asistencia grupal en una sola sesión.' },
+
+      // CONFLICTOS AGRARIOS
+      { id: 'k01', code: 'K01', name: 'K01 - Registro de Solicitud de Intervención', component: 'conflicto', action: 'Crea', targetCase: 'Expediente de Conflicto', caseId: 'conflicto',
+        summary: 'Abre un nuevo Expediente de Conflicto vinculado a un Participante (y opcionalmente a una CMAC).',
+        detail: 'Marca el inicio formal de la atención de un conflicto agrario tras recibir una solicitud comunitaria o institucional.' },
+      { id: 'k02', code: 'K02', name: 'K02 - Análisis del conflicto', component: 'conflicto', action: 'Actualiza', targetCase: 'Expediente de Conflicto', caseId: 'conflicto',
+        summary: 'Actualiza el expediente con el dictamen de competencia y la tipología del conflicto.',
+        detail: 'Permite determinar si el proyecto es competente para intervenir y clasifica la naturaleza de la disputa.' },
+      { id: 'k03', code: 'K03', name: 'K03 - Diseño de plan de atención', component: 'conflicto', action: 'Seguimiento', targetCase: 'Expediente de Conflicto', caseId: 'conflicto',
+        summary: 'Define la ruta estratégica y el cronograma de trabajo para abordar el conflicto.',
+        detail: 'Queda guardado dentro del mismo Expediente de Conflicto para guiar las siguientes intervenciones.' },
+      { id: 'k04', code: 'K04', name: 'K04 - Estudio técnico', component: 'conflicto', action: 'Seguimiento', targetCase: 'Expediente de Conflicto', caseId: 'conflicto',
+        summary: 'Documenta los estudios registrales, catastrales o jurídicos realizados para esclarecer el caso.',
+        detail: 'Aporta respaldo técnico y legal a las mesas de diálogo dentro del expediente.' },
+      { id: 'k05', code: 'K05', name: 'K05 - Mesas de diálogo', component: 'conflicto', action: 'Seguimiento', targetCase: 'Expediente de Conflicto', caseId: 'conflicto',
+        summary: 'Registra cada ronda de diálogo, negociación y asistencia de las partes involucradas.',
+        detail: 'Puede llenarse múltiples veces dentro del expediente conforme avanzan las reuniones de mediación.' },
+      { id: 'k06', code: 'K06', name: 'K06 - Acuerdos', component: 'conflicto', action: 'Seguimiento', targetCase: 'Expediente de Conflicto', caseId: 'conflicto',
+        summary: 'Documenta la firma y validación de los compromisos alcanzados entre las partes.',
+        detail: 'Registra los acuerdos formales que ponen base a la solución pacífica del conflicto.' },
+      { id: 'k07', code: 'K07', name: 'K07 - Seguimiento trimestral de acuerdos', component: 'conflicto', action: 'Seguimiento', targetCase: 'Expediente de Conflicto', caseId: 'conflicto',
+        summary: 'Verifica cada trimestre si las partes están cumpliendo los acuerdos firmados.',
+        detail: 'Asegura la sostenibilidad de la paz territorial después de haberse firmado los compromisos.' },
+      { id: 'k08', code: 'K08', name: 'K08 - Cierre del expediente', component: 'conflicto', action: 'Cierra', targetCase: 'Expediente de Conflicto', caseId: 'conflicto',
+        summary: 'Finaliza y cierra oficialmente el Expediente de Conflicto.',
+        detail: 'Se utiliza cuando el conflicto se ha resuelto satisfactoriamente o cuando se archiva por causas justificadas.' },
+      { id: 'k09', code: 'K09', name: 'K09 - Registro CMAC', component: 'conflicto', action: 'Crea', targetCase: 'CMAC Municipal', caseId: 'cmac',
+        summary: 'Crea la ficha de una Comisión Municipal de Atención a Conflictos (CMAC).',
+        detail: 'Permite llevar un directorio activo de las comisiones municipales acompañadas.' },
+      { id: 'k10', code: 'K10', name: 'K10 - Seguimiento a CMAC', component: 'conflicto', action: 'Seguimiento', targetCase: 'CMAC Municipal', caseId: 'cmac',
+        summary: 'Registra mensualmente las sesiones realizadas y los casos remitidos por la CMAC.',
+        detail: 'Se llena sobre la ficha de la CMAC para medir su actividad y coordinación institucional.' },
+      { id: 'k11', code: 'K11', name: 'K11 - Registro de oficina', component: 'conflicto', action: 'Crea', targetCase: 'Oficina Institucional', caseId: 'oficina',
+        summary: 'Crea la ficha de una oficina municipal o institucional fortalecida.',
+        detail: 'Registra la línea base de equipamiento y capacidades de la oficina atendida.' },
+      { id: 'k12', code: 'K12', name: 'K12 - Seguimiento a oficinas', component: 'conflicto', action: 'Seguimiento', targetCase: 'Oficina Institucional', caseId: 'oficina',
+        summary: 'Da seguimiento mensual al uso del equipamiento entregado y del sistema SUI.',
+        detail: 'Permite monitorear el fortalecimiento institucional continuo de cada oficina.' },
+      { id: 'censo_adri', code: 'Censo', name: 'Censo Poblacional ADRI - CONAP', component: 'conflicto', action: 'Puntual', targetCase: 'Ref. a Conflicto', caseId: 'conflicto',
+        summary: 'Boleta censal vinculada mediante el código de referencia del expediente de conflicto.',
+        detail: 'Recopila datos demográficos de familias en áreas protegidas o en conflicto sin alterar la estructura del caso.' },
+      { id: 'k13', code: 'K13', name: 'K13 - Reportaje de actividades de comunicación', component: 'conflicto', action: 'Puntual', targetCase: 'Actividad puntual', caseId: 'conflicto',
+        summary: 'Registra campañas de difusión como cuñas de radio, entrega de afiches o asambleas.',
+        detail: 'Es un registro de actividad puntual que no requiere abrir un expediente de caso.' },
+
+      // TITULACIONES
+      { id: 'reg_agrupacion', code: 'Agrup.', name: 'Registro de agrupaciones', component: 'titulacion', action: 'Crea', targetCase: 'Agrupación de Titulación', caseId: 'agrupacion',
+        summary: 'Crea la ficha de un grupo comunitario o colectivo que tramita tierras en conjunto.',
+        detail: 'Permite agrupar a todos los participantes que forman parte de un mismo proceso colectivo de titulación.' },
+      { id: 't01', code: 'T01', name: 'T01 - Registro solicitante', component: 'titulacion', action: 'Crea', targetCase: 'Expediente de Titulación', caseId: 'titulacion',
+        summary: 'Crea uno o varios Expedientes de Titulación hijos del Participante.',
+        detail: 'Define si el trámite del predio es individual, en pareja (validando al cotitular) o colectivo (vinculado a una Agrupación).' },
+      { id: 't02', code: 'T02', name: 'T02 - Escrituración de títulos de propiedad', component: 'titulacion', action: 'Actualiza', targetCase: 'Expediente de Titulación', caseId: 'titulacion',
+        summary: 'Actualiza el expediente a lo largo de sus 3 etapas legales: Solicitud/Resolución, Escritura Pública y Registro.',
+        detail: 'Permite dar trazabilidad exacta al avance jurídico de cada terreno hasta su inscripción oficial.' },
+      { id: 't03', code: 'T03', name: 'T03 - Cierre del expediente', component: 'titulacion', action: 'Cierra', targetCase: 'Expediente de Titulación', caseId: 'titulacion',
+        summary: 'Cierra el Expediente de Titulación mediante el acta de entrega de escritura o archivo.',
+        detail: 'Culmina el ciclo de vida del expediente cuando la familia recibe su título de propiedad.' },
+
+      // CARM
+      { id: 'carm_basica', code: 'CARM-1', name: 'Retroalimentación básica', component: 'carm', action: 'Puntual', targetCase: 'Independiente (CARM)', caseId: 'carm_module',
+        summary: 'Registro ágil en campo para captar comentarios, dudas o sugerencias comunitarias.',
+        detail: 'No crea ni exige expediente previo para proteger la confidencialidad y facilitar el acceso abierto.' },
+      { id: 'carm_completa', code: 'CARM-2', name: 'Retroalimentación completa', component: 'carm', action: 'Puntual', targetCase: 'Independiente (CARM)', caseId: 'carm_module',
+        summary: 'Registro detallado multicanal con clasificación de grado y seguimiento de respuesta.',
+        detail: 'Canaliza quejas o retroalimentaciones formales de manera independiente a los casos operativos.' }
+    ];
+
+    // Relaciones para dibujar flechas dinámicas en SVG
+    const RELATIONSHIPS = [
+      { from: 'card-organizacion', to: 'card-participante', label: '1 a muchos agrupa', color: '#059669', dashed: false },
+      { from: 'card-agrupacion', to: 'card-participante', label: '1 a muchos reúne', color: '#7e22ce', dashed: false },
+      { from: 'card-cmac', to: 'card-conflicto', label: 'remite / vincula', color: '#b45309', dashed: true },
+      { from: 'card-participante', to: 'card-finca', label: '1 a muchos (tiene)', color: '#059669', dashed: false },
+      { from: 'card-finca', to: 'card-lote', label: '1 a muchos (contiene)', color: '#10b981', dashed: false },
+      { from: 'card-participante', to: 'card-conflicto', label: '1 a muchos (abre)', color: '#b45309', dashed: false },
+      { from: 'card-participante', to: 'card-titulacion', label: '1 a muchos (tramita)', color: '#7e22ce', dashed: false }
+    ];
+
+    const STORIES_DATA = {
+      productor: {
+        title: 'Ruta del Productor (Café y Cacao)',
+        badge: 'Cadenas de Valor',
+        colorClass: 'valor',
+        summary: 'Cómo se construye la información desde que se identifica una cooperativa hasta el monitoreo técnico de cada parcela.',
+        steps: [
+          { step: 1, form: 'Mapeo de organizaciones', action: 'Crea Organización', desc: 'El técnico registra primero la "Cooperativa Sierra Verde" para que exista en el directorio de la app.', entity: 'Caso: Organización' },
+          { step: 2, form: 'Formulario de Registro', action: 'Crea Participante', desc: 'Se inscribe a Don Carlos (código PYD-0412) y se le vincula a la Cooperativa Sierra Verde.', entity: 'Caso: Participante (Padre)' },
+          { step: 3, form: 'P01 - Perfil de productor', action: 'Actualiza Participante', desc: 'Se completa su perfil productivo indicando que cultiva café y cacao.', entity: 'Caso: Participante' },
+          { step: 4, form: 'P02 - Registro de finca y lotes', action: 'Crea Finca + Lotes', desc: 'Dentro de la ficha de Don Carlos se registra "Finca El Cafetal" y automáticamente se crean 2 lotes hijos: Lote 1 (Café) y Lote 2 (Cacao).', entity: 'Casos: Finca (Hijo) → Lotes (Nietos)' },
+          { step: 5, form: 'P03I - Visita técnica en lote', action: 'Da seguimiento', desc: 'Tres meses después, el técnico entra directo al Lote 1 (Café) para evaluar sombra, poda y fertilización.', entity: 'Caso: Lote de Cultivo' }
+        ]
+      },
+      conflicto: {
+        title: 'Ruta de un Conflicto Agrario',
+        badge: 'Resolución de Conflictos',
+        colorClass: 'conflicto',
+        summary: 'Ciclo completo de acompañamiento territorial desde la solicitud de intervención hasta el cierre con acuerdos.',
+        steps: [
+          { step: 1, form: 'K09 - Registro CMAC & Registro Participante', action: 'Crea Base', desc: 'La CMAC municipal está registrada y el representante comunitario ya cuenta con su ficha de Participante.', entity: 'Casos: Participante + CMAC' },
+          { step: 2, form: 'K01 - Solicitud de Intervención', action: 'Crea Expediente', desc: 'Desde la ficha del Participante se abre el Expediente de Conflicto y se vincula con la CMAC que remitió el caso.', entity: 'Caso: Expediente de Conflicto' },
+          { step: 3, form: 'K02, K03 y K04 (Análisis, Plan y Estudio)', action: 'Actualiza y Sigue', desc: 'Sobre ese mismo expediente se registra el dictamen de competencia, el plan de atención y el estudio catastral.', entity: 'Caso: Expediente de Conflicto' },
+          { step: 4, form: 'K05 - Mesas de diálogo & K06 - Acuerdos', action: 'Da seguimiento', desc: 'Se documentan 4 rondas de diálogo y finalmente la firma de acuerdos entre las comunidades.', entity: 'Caso: Expediente de Conflicto' },
+          { step: 5, form: 'K07 - Seguimiento trimestral & K08 - Cierre', action: 'Verifica y Cierra', desc: 'Tras verificar el cumplimiento trimestral de los compromisos, se cierra oficialmente el expediente.', entity: 'Caso: Expediente Cerrado' }
+        ]
+      },
+      titulacion: {
+        title: 'Ruta de Titulación de Tierras',
+        badge: 'Titulaciones',
+        colorClass: 'titulacion',
+        summary: 'Trazabilidad jurídica de un terreno desde la solicitud inicial hasta la entrega del título registrado.',
+        steps: [
+          { step: 1, form: 'Registro de agrupaciones (si es colectivo)', action: 'Crea Agrupación', desc: 'Si el trámite es comunitario, se crea primero la Agrupación de Titulación.', entity: 'Caso: Agrupación' },
+          { step: 2, form: 'Formulario de Registro', action: 'Crea Participante', desc: 'Se registra a Doña Elena (y a su esposo si será copropiedad) con su código PYD.', entity: 'Caso: Participante (Padre)' },
+          { step: 3, form: 'T01 - Registro solicitante', action: 'Crea Expediente Titulación', desc: 'Dentro de Doña Elena se abre el Expediente de Titulación de su predio (puede abrir más de uno si tiene otro terreno).', entity: 'Caso: Expediente Titulación (Hijo)' },
+          { step: 4, form: 'T02 - Escrituración (3 etapas)', action: 'Actualiza Etapas', desc: 'El expediente se actualiza conforme avanza: Etapa 1 (Solicitud/Resolución), Etapa 2 (Escritura Pública) y Etapa 3 (Registro).', entity: 'Caso: Expediente Titulación' },
+          { step: 5, form: 'T03 - Cierre del expediente', action: 'Cierra Expediente', desc: 'Se registra el acta de entrega del título inscrito a la familia y se cierra el trámite.', entity: 'Caso: Expediente Cerrado' }
+        ]
+      }
+    };
+
+    // Estado actual
+    let currentFilter = 'all';
+    let selectedState = { type: 'case', id: 'participante' };
+
+    // =========================================================================
+    // NAVEGACIÓN ENTRE VISTAS PRINCIPALES
+    // =========================================================================
+    function switchMainView(viewName) {
+      ['diagram', 'stories', 'catalog'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+        const tab = document.getElementById(`tab-${v}`);
+        if (v === viewName) {
+          tab.classList.add('bg-white', 'text-slate-900', 'shadow-sm', 'font-semibold');
+          tab.classList.remove('text-slate-600', 'font-medium');
+        } else {
+          tab.classList.remove('bg-white', 'text-slate-900', 'shadow-sm', 'font-semibold');
+          tab.classList.add('text-slate-600', 'font-medium');
+        }
+      });
+
+      if (viewName === 'diagram') {
+        requestAnimationFrame(drawConnections);
+      }
+    }
+
+    // =========================================================================
+    // FILTRADO POR COMPONENTE EN EL DIAGRAMA
+    // =========================================================================
+    function filterComponent(comp) {
+      currentFilter = comp;
+
+      // Actualizar botones activos
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isMatch = btn.dataset.filter === comp;
+        if (comp === 'all' && isMatch) {
+          btn.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white shadow-sm transition-all';
+        } else if (isMatch) {
+          btn.classList.add('ring-2', 'ring-offset-1', 'ring-slate-700');
+        } else {
+          btn.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-700');
+          if (btn.dataset.filter === 'all') {
+            btn.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all';
+          }
+        }
+      });
+
+      // Atenuar o resaltar tarjetas
+      document.querySelectorAll('.entity-card').forEach(card => {
+        const cardComp = card.dataset.component;
+        // El Participante (Núcleo) siempre es relevante excepto en CARM puro
+        const isRelated =
+          comp === 'all' ||
+          cardComp === comp ||
+          (cardComp === 'nucleo' && comp !== 'carm');
+
+        card.classList.toggle('dimmed', !isRelated);
+      });
+
+      drawConnections();
+    }
+
+    // =========================================================================
+    // SELECCIÓN E INSPECTOR LATERAL
+    // =========================================================================
+    function selectItem(type, id) {
+      selectedState = { type, id };
+
+      // Quitar selección visual previa
+      document.querySelectorAll('.entity-card').forEach(c => c.classList.remove('selected-card', 'ring-indigo-500'));
+
+      let targetCardId = null;
+      if (type === 'case' && CASES_DATA[id]) {
+        targetCardId = CASES_DATA[id].cardId;
+      } else if (type === 'form') {
+        const formObj = FORMS_DATA.find(f => f.id === id);
+        if (formObj && CASES_DATA[formObj.caseId]) {
+          targetCardId = CASES_DATA[formObj.caseId].cardId;
+        }
+      }
+
+      if (targetCardId) {
+        const el = document.getElementById(targetCardId);
+        if (el) el.classList.add('selected-card', 'ring-indigo-500');
+      }
+
+      renderInspector();
+    }
+
+    function renderInspector() {
+      const panel = document.getElementById('inspector-panel');
+      const { type, id } = selectedState;
+
+      if (type === 'case') {
+        const c = CASES_DATA[id];
+        const meta = COMPONENT_META[c.component];
+        const relatedForms = FORMS_DATA.filter(f => f.caseId === c.id);
+
+        panel.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${meta.badgeBg} ${meta.badgeText}">
+              <span class="w-2 h-2 rounded-full ${meta.dot}"></span>
+              ${meta.label}
+            </span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Expediente (Caso)</span>
+          </div>
+
+          <h2 class="font-display text-xl font-extrabold text-slate-900 mt-3">${c.title}</h2>
+          <p class="text-xs font-medium text-slate-500 mt-0.5">${c.subtitle}</p>
+
+          <div class="mt-4 space-y-4 text-sm">
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">¿Qué es en palabras sencillas?</h4>
+              <p class="text-slate-700 leading-relaxed text-xs sm:text-sm">${c.whatIsIt}</p>
+            </div>
+
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">¿Cómo se conecta con otros casos?</h4>
+              <ul class="space-y-2">
+                ${c.connections.map(conn => `
+                  <li class="flex items-start gap-2 text-xs bg-white border border-slate-200 rounded-lg p-2.5">
+                    <span class="font-bold text-indigo-700 shrink-0">${conn.direction}:</span>
+                    <span class="text-slate-700">${conn.target}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+
+            <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3.5">
+              <div class="flex items-center gap-1.5 text-amber-800 font-bold text-xs mb-1">
+                <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                <span>Ejemplo práctico en campo</span>
+              </div>
+              <p class="text-xs text-slate-700 leading-relaxed">${c.example}</p>
+            </div>
+
+            <div>
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                Formularios que trabajan sobre esta ficha (${relatedForms.length})
+              </h4>
+              <div class="space-y-1.5 max-h-44 overflow-y-auto pr-1">
+                ${relatedForms.map(f => `
+                  <button onclick="selectItem('form', '${f.id}')" class="w-full text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 flex items-center justify-between gap-2 transition-all">
+                    <span class="text-xs font-semibold text-slate-800 truncate">${f.name}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 shrink-0">${f.action}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        const f = FORMS_DATA.find(item => item.id === id);
+        const meta = COMPONENT_META[f.component];
+        const parentCase = CASES_DATA[f.caseId];
+
+        const actionBadgeColors = {
+          'Crea': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+          'Actualiza': 'bg-amber-100 text-amber-800 border-amber-200',
+          'Seguimiento': 'bg-sky-100 text-sky-800 border-sky-200',
+          'Cierra': 'bg-rose-100 text-rose-800 border-rose-200',
+          'Puntual': 'bg-teal-100 text-teal-800 border-teal-200'
+        };
+
+        panel.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${meta.badgeBg} ${meta.badgeText}">
+              <span class="w-2 h-2 rounded-full ${meta.dot}"></span>
+              ${meta.label}
+            </span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Formulario móvil</span>
+          </div>
+
+          <h2 class="font-display text-lg font-extrabold text-slate-900 mt-3">${f.name}</h2>
+
+          <div class="mt-2.5 flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold px-2.5 py-1 rounded-lg border ${actionBadgeColors[f.action] || 'bg-slate-100 text-slate-800'}">
+              Acción: ${f.action}
+            </span>
+            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
+              Ficha: ${f.targetCase}
+            </span>
+          </div>
+
+          <div class="mt-4 space-y-4 text-sm">
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">¿Para qué sirve este formulario?</h4>
+              <p class="text-slate-800 font-medium text-xs sm:text-sm leading-relaxed">${f.summary}</p>
+              <p class="text-slate-600 text-xs mt-2 leading-relaxed">${f.detail}</p>
+            </div>
+
+            ${parentCase ? `
+              <div class="border border-slate-200 rounded-xl p-3.5 bg-white">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Expediente asociado</h4>
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <p class="font-display font-bold text-slate-900 text-sm">${parentCase.title}</p>
+                    <p class="text-xs text-slate-500">${parentCase.subtitle}</p>
+                  </div>
+                  <button onclick="selectItem('case', '${parentCase.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs shrink-0 transition-colors">
+                    Ver ficha →
+                  </button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // DIBUJO DINÁMICO DE CONECTORES SVG ENTRE TARJETAS
+    // =========================================================================
+    function drawConnections() {
+      const svg = document.getElementById('er-svg-layer');
+      const canvas = document.getElementById('diagram-canvas');
+      if (!svg || !canvas || document.getElementById('view-diagram').classList.contains('hidden')) return;
+
+      const canvasRect = canvas.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${canvasRect.width} ${canvasRect.height}`);
+      svg.innerHTML = `
+        <defs>
+          <marker id="arrow-valor" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+          </marker>
+          <marker id="arrow-conflicto" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309" />
+          </marker>
+          <marker id="arrow-titulacion" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#7e22ce" />
+          </marker>
+        </defs>
+      `;
+
+      RELATIONSHIPS.forEach(rel => {
+        const fromEl = document.getElementById(rel.from);
+        const toEl = document.getElementById(rel.to);
+        if (!fromEl || !toEl) return;
+
+        const r1 = fromEl.getBoundingClientRect();
+        const r2 = toEl.getBoundingClientRect();
+
+        // Coordenadas relativas al lienzo
+        const x1 = r1.left - canvasRect.left + r1.width / 2;
+        const y1 = r1.bottom - canvasRect.top;
+        const x2 = r2.left - canvasRect.left + r2.width / 2;
+        const y2 = r2.top - canvasRect.top;
+
+        // Ajuste de punto de salida en Participante para evitar cruce de flechas
+        let startX = x1;
+        if (rel.from === 'card-participante') {
+          if (rel.to === 'card-finca') startX = r1.left - canvasRect.left + r1.width * 0.22;
+          if (rel.to === 'card-conflicto') startX = r1.left - canvasRect.left + r1.width * 0.52;
+          if (rel.to === 'card-titulacion') startX = r1.left - canvasRect.left + r1.width * 0.82;
+        }
+
+        // Ajuste lateral si CMAC conecta con Conflicto pasando por el costado
+        let pathD = '';
+        let labelX = (startX + x2) / 2;
+        let labelY = (y1 + y2) / 2;
+
+        if (rel.from === 'card-cmac' && rel.to === 'card-conflicto') {
+          const outX = r1.left - canvasRect.left + r1.width * 0.65;
+          const inX = r2.left - canvasRect.left + r2.width * 0.78;
+          const midY = (y1 + y2) / 2;
+          pathD = `M ${outX} ${y1} C ${outX} ${midY}, ${inX} ${midY}, ${inX} ${y2}`;
+          labelX = (outX + inX) / 2 + 26;
+          labelY = midY - 12;
+        } else {
+          const midY = (y1 + y2) / 2;
+          pathD = `M ${startX} ${y1} C ${startX} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
+        }
+
+        const isDimmed = fromEl.classList.contains('dimmed') || toEl.classList.contains('dimmed');
+        const markerId = rel.color === '#059669' || rel.color === '#10b981'
+          ? 'url(#arrow-valor)'
+          : rel.color === '#b45309'
+            ? 'url(#arrow-conflicto)'
+            : 'url(#arrow-titulacion)';
+
+        const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        group.setAttribute('opacity', isDimmed ? '0.18' : '0.92');
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', pathD);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', rel.color);
+        path.setAttribute('stroke-width', '2.2');
+        if (rel.dashed) path.setAttribute('stroke-dasharray', '5,4');
+        path.setAttribute('marker-end', markerId);
+        group.appendChild(path);
+
+        // Etiqueta legible sobre la línea
+        const textWidth = rel.label.length * 5.6 + 14;
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', labelX - textWidth / 2);
+        rect.setAttribute('y', labelY - 9);
+        rect.setAttribute('width', textWidth);
+        rect.setAttribute('height', 18);
+        rect.setAttribute('rx', 9);
+        rect.setAttribute('fill', '#ffffff');
+        rect.setAttribute('stroke', rel.color);
+        rect.setAttribute('stroke-width', '1');
+        group.appendChild(rect);
+
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', labelX);
+        text.setAttribute('y', labelY + 3.5);
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('font-size', '10');
+        text.setAttribute('font-weight', '600');
+        text.setAttribute('fill', '#1e293b');
+        text.textContent = rel.label;
+        group.appendChild(text);
+
+        svg.appendChild(group);
+      });
+    }
+
+    // =========================================================================
+    // VISTA 2: RENDER DE HISTORIAS EN CAMPO
+    // =========================================================================
+    function renderStory(storyKey) {
+      const story = STORIES_DATA[storyKey];
+      const meta = COMPONENT_META[story.colorClass];
+
+      // Actualizar botones selectores
+      document.querySelectorAll('.story-selector').forEach(btn => {
+        btn.classList.remove('border-valor-500', 'bg-valor-50/60', 'border-conflicto-500', 'bg-conflicto-50/60', 'border-titulacion-500', 'bg-titulacion-50/60');
+        btn.classList.add('border-slate-200', 'bg-white');
+      });
+      const activeBtn = document.getElementById(`story-btn-${storyKey}`);
+      activeBtn.classList.remove('border-slate-200', 'bg-white');
+      activeBtn.classList.add(`border-${story.colorClass}-500`, `bg-${story.colorClass}-50/60`);
+
+      const container = document.getElementById('story-timeline-container');
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${meta.badgeBg} ${meta.badgeText}">${story.badge}</span>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-slate-900 mt-1.5">${story.title}</h3>
+            <p class="text-sm text-slate-600 mt-0.5">${story.summary}</p>
+          </div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-5 gap-4">
+          ${story.steps.map((s, idx) => `
+            <div class="relative bg-slate-50 rounded-2xl p-4 border border-slate-200 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="w-7 h-7 rounded-full ${meta.dot} text-white font-display font-bold text-xs flex items-center justify-center shadow-xs">
+                    ${s.step}
+                  </span>
+                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-700">
+                    ${s.action}
+                  </span>
+                </div>
+                <h4 class="font-display font-bold text-slate-900 text-sm leading-snug">${s.form}</h4>
+                <p class="text-xs text-slate-600 mt-2 leading-relaxed">${s.desc}</p>
+              </div>
+              <div class="mt-3 pt-2.5 border-t border-slate-200/80">
+                <span class="text-[11px] font-semibold text-indigo-700 flex items-center gap-1">
+                  <i data-lucide="folder-check" class="w-3.5 h-3.5 shrink-0"></i>
+                  <span>${s.entity}</span>
+                </span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // VISTA 3: RENDER DEL CATÁLOGO DE LOS 27 FORMULARIOS
+    // =========================================================================
+    function renderCatalog() {
+      const search = (document.getElementById('catalog-search').value || '').toLowerCase();
+      const modFilter = document.getElementById('catalog-module-filter').value;
+      const actFilter = document.getElementById('catalog-action-filter').value;
+
+      const filtered = FORMS_DATA.filter(f => {
+        const matchText = f.name.toLowerCase().includes(search) || f.summary.toLowerCase().includes(search) || f.targetCase.toLowerCase().includes(search);
+        const matchMod = modFilter === 'all' || f.component === modFilter;
+        const matchAct = actFilter === 'all' || f.action === actFilter;
+        return matchText && matchMod && matchAct;
+      });
+
+      const actionColors = {
+        'Crea': 'bg-emerald-100 text-emerald-800',
+        'Actualiza': 'bg-amber-100 text-amber-800',
+        'Seguimiento': 'bg-sky-100 text-sky-800',
+        'Cierra': 'bg-rose-100 text-rose-800',
+        'Puntual': 'bg-teal-100 text-teal-800'
+      };
+
+      const tbody = document.getElementById('catalog-table-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500 text-sm">No se encontraron formularios con ese filtro.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(f => {
+        const meta = COMPONENT_META[f.component];
+        return `
+          <tr class="hover:bg-slate-50/90 transition-colors">
+            <td class="py-3.5 px-4 font-semibold text-slate-900">${f.name}</td>
+            <td class="py-3.5 px-4">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${meta.badgeBg} ${meta.badgeText} whitespace-nowrap">
+                <span class="w-1.5 h-1.5 rounded-full ${meta.dot}"></span>
+                ${meta.label}
+              </span>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${actionColors[f.action] || 'bg-slate-100 text-slate-700'} whitespace-nowrap">
+                ${f.action}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-xs font-semibold text-slate-700 whitespace-nowrap">${f.targetCase}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-600 max-w-md">${f.summary}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      selectItem('case', 'participante');
+      renderStory('productor');
+      renderCatalog();
+      setTimeout(drawConnections, 120);
+    });
+
+    window.addEventListener('resize', () => {
+      drawConnections();
+    });
+  </script>
+</body>
+</html>
